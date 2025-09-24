@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historical PMS Data</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 2rem;
+        background-color: #f5f7fb;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+      }
+      h1 {
+        color: #1b263b;
+        margin-bottom: 2rem;
+      }
+      .back-btn {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        color: #4361ee;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .back-btn i {
+        margin-right: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+      }
+      th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+      }
+      tr:hover {
+        background-color: #f8f9fa;
+      }
+      .positive {
+        color: #4cc9f0;
+      }
+      .negative {
+        color: #f72585;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+      <h1><i class="fas fa-history"></i> Historical PMS Price Data</h1>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>PMS Price ($)</th>
+            <th>Inflation Rate (%)</th>
+            <th>Monthly Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in historical_data %}
+          <tr>
+            <td>{{ entry.Date }}</td>
+            <td>${{ "%.2f"|format(entry.pms_price) }}</td>
+            <td>{{ "%.2f"|format(entry.Inflation_Rate) }}%</td>
+            <td
+              class="{% if loop.index0 > 0 and entry.pms_price > historical_data[loop.index0-1].pms_price %}positive{% else %}negative{% endif %}"
+            >
+              {% if loop.index0 > 0 %} {{ "%.2f"|format((entry.pms_price -
+              historical_data[loop.index0-1].pms_price) /
+              historical_data[loop.index0-1].pms_price * 100) }}% {% else %} -
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

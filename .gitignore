@@ -1,0 +1,4 @@
+venv/
+app-for-visual.py
+storage.sql
+.vscode/

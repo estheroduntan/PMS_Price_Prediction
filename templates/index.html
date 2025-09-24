@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Price Forecast | Analytics Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="logo">
+          <i class="fas fa-chart-line"></i>
+          <span>PMS PriceVision</span>
+        </div>
+        <nav>
+          <ul>
+            <li class="active">
+              <a href="/"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="/historical"
+                ><i class="fas fa-history"></i> Historical Data</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <!-- Header -->
+        <header class="header">
+          <h1>PMS Price Forecast</h1>
+          <div class="user-area">
+            <span class="date">{{ current_date }}</span>
+            <div class="user-info">
+              <span>Welcome, {{ current_user.id }}</span>
+              <a href="{{ url_for('logout') }}" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <!-- Prediction Card -->
+        <section class="card prediction-card">
+          <div class="card-header">
+            <h2><i class="fas fa-magic"></i> Generate Forecast</h2>
+          </div>
+          <div class="card-body">
+            <form method="POST" class="forecast-form">
+              <div class="form-group">
+                <label for="years">
+                  <i class="fas fa-calendar-alt"></i> Forecast Period (Years)
+                </label>
+                <div class="input-group">
+                  <input
+                    type="number"
+                    id="years"
+                    name="years"
+                    min="1"
+                    max="10"
+                    required
+                  />
+                  <button type="submit" class="btn-predict">
+                    <i class="fas fa-rocket"></i> Predict
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        {% if error %}
+        <div class="alert error">
+          <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Results Section -->
+        {% if forecast %}
+        <section class="card results-card">
+          <div class="card-header">
+            <h2>
+              <i class="fas fa-chart-bar"></i> Forecast Results ({{
+              forecast_years }} Year{% if forecast_years > 1 %}s{% endif %})
+            </h2>
+            <div class="card-actions">
+              <button class="btn-export">
+                <i class="fas fa-file-export"></i> Export
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="results-grid">
+              <!-- Summary Stats -->
+              <div class="summary-stats">
+                <div class="stat-card">
+                  <div class="stat-value">
+                    ${{ "%.2f"|format(forecast[0].price) }}
+                  </div>
+                  <div class="stat-label">Current Price</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value">
+                    ${{ "%.2f"|format(forecast[-1].price) }}
+                  </div>
+                  <div class="stat-label">Projected Price</div>
+                </div>
+                <div class="stat-card">
+                  <div
+                    class="stat-value {{ 'positive' if forecast[-1].price > forecast[0].price else 'negative' }}"
+                  >
+                    {{ "%.2f"|format((forecast[-1].price - forecast[0].price) /
+                    forecast[0].price * 100) }}%
+                  </div>
+                  <div class="stat-label">Change</div>
+                </div>
+              </div>
+
+              <!-- Data Table -->
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Predicted Price</th>
+                      <th>Change</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for entry in forecast %}
+                    <tr>
+                      <td>{{ entry.Date }}</td>
+                      <td>${{ "%.2f"|format(entry.price) }}</td>
+                      <td
+                        class="{{ 'positive' if loop.index0 > 0 and entry.price > forecast[loop.index0-1].price else 'negative' }}"
+                      >
+                        {% if loop.index0 > 0 %} {{ "%.2f"|format((entry.price -
+                        forecast[loop.index0-1].price) /
+                        forecast[loop.index0-1].price * 100) }}% {% else %} - {%
+                        endif %}
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+      </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>
